@@ -7,31 +7,44 @@ public class ProductStrings {
         Scanner sc = new Scanner(System.in);
 
         System.out.print("Enter Product Name: ");
-        String productName = sc.next();
+        String productName = sc.nextLine();
+
+        // trim() removes leading and trailing spaces.
+        productName = productName.trim();
 
         // replace() removes unwanted characters.
         // Replace underscore and # with spaces.
-        String  replaceName = productName.replace("_", " ");
-        System.out.println("Replace special char: " + replaceName);
+        productName = productName.replace("_", " ");
+        productName = productName.replace("#", " ");
 
-        String  replaceName2 = productName.replace("#", " ");
-        System.out.println("Replace special char: " + replaceName2);
-
-        // trim() removes leading and trailing spaces.
-        String trimName = productName.trim();
-        System.out.println("TrimName: " + trimName) ;
-
-        // substring() extracts the first character.
-        String substringName = productName.substring(0,1);
-        System.out.println("Substring Name: " + substringName) ;
 
         // toUpperCase() converts the first complete to uppercase.
-        String toUpperName = productName.toUpperCase();
-        System.out.println("To Upper name: " + toUpperName);
+        productName = productName.toUpperCase();
 
-        // // toLowerCase() converts the complete string to lowercase.
-        String toLowerName = productName.toLowerCase();
-        System.out.println("To Lower name: " + toLowerName);
+        // substring() extracts the first character.
+        String firstLetter = productName.substring(0, 1);
+
+        // toUpperCase() converts the first character to uppercase.
+        firstLetter = firstLetter.toUpperCase();
+
+        // substring(1) extracts the remaining characters.
+        String remainingLetters = productName.substring(1);
+
+        // Combine the uppercase first letter and remaining letters.
+        String formattedName = firstLetter + remainingLetters;
+
+        // length() returns the number of characters in the string.
+        int nameLength = formattedName.length();
+
+        // Display formatted product name and its length.
+        System.out.println("Formatted Product Name: " + formattedName);
+        System.out.println("Product Name Length: " + nameLength);
+
+        sc.close();
+
+
+
+
 
 
 
