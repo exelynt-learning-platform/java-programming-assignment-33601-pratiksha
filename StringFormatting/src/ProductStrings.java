@@ -17,9 +17,8 @@ public class ProductStrings {
         productName = productName.replace("_", " ");
         productName = productName.replace("#", " ");
 
-
-        // toUpperCase() converts the first complete to uppercase.
-        productName = productName.toUpperCase();
+        // toLowerCase() converts the complete string to lowercase.
+        productName = productName.toLowerCase();
 
         // substring() extracts the first character.
         String firstLetter = productName.substring(0, 1);
@@ -41,15 +40,5 @@ public class ProductStrings {
         System.out.println("Product Name Length: " + nameLength);
 
         sc.close();
-
-
-
-
-
-
-
-
-
-
     }
 }
