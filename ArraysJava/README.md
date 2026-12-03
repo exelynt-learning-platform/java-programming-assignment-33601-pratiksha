@@ -1,4 +1,4 @@
-                 # Library Catalogue – Java Collections and Arrays
+# Library Catalogue – Java Collections and Arrays
 
 ## Project Description
 
