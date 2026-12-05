@@ -1,7 +1,6 @@
 
 import java.sql.Driver;
 import java.sql.DriverManager;
-import java.sql.SQLException;
 import java.util.Enumeration;
 
 public class LibraryJdbcIntro {
@@ -9,35 +8,27 @@ public class LibraryJdbcIntro {
     public static void main(String[] args) {
 
         // JDBC (Java Database Connectivity) is an API
-        // used to connect Java applications with databases
-        // like MySQL, Oracle and SQLite.
+        // used to connect Java applications with databases.
 
-        // DriverManager:
-        // Manages database drivers and establishes connections
-        // between Java applications and databases.
+        // DriverManager manages JDBC drivers and establishes
+        // database connections.
 
-        // Connection:
-        // Represents an active connection between Java
-        // application and database.
+        // Connection represents an active database connection.
 
-        // Statement:
-        // Used to execute SQL queries such as SELECT,
+        // Statement executes SQL queries such as SELECT,
         // INSERT, UPDATE and DELETE.
 
-        // ResultSet:
-        // Stores the data returned by a SELECT query
-        // and allows us to retrieve records row by row.
+        // ResultSet stores records returned by SELECT queries.
 
         try {
 
-            // Load the MySQL JDBC driver
+            // Load MySQL JDBC driver
             Class.forName("com.mysql.cj.jdbc.Driver");
 
             System.out.println("MySQL JDBC Driver loaded successfully!");
 
-            // Check registered JDBC drivers
-            Enumeration<Driver> drivers =
-                    DriverManager.getDrivers();
+            // Display available JDBC drivers
+            Enumeration<Driver> drivers = DriverManager.getDrivers();
 
             System.out.println("\nAvailable JDBC Drivers:");
 
@@ -52,7 +43,6 @@ public class LibraryJdbcIntro {
 
             System.out.println("MySQL JDBC Driver not found!");
             e.printStackTrace();
-
         }
     }
 }
