@@ -8,36 +8,52 @@ public class LibraryJdbcIntro {
     public static void main(String[] args) {
 
         // JDBC (Java Database Connectivity) is an API
-        // used to connect Java applications with databases.
+        // used to connect Java applications to databases.
 
-        // DriverManager manages JDBC drivers and establishes
+        // DriverManager manages JDBC drivers and creates
         // database connections.
 
         // Connection represents an active database connection.
 
-        // Statement executes SQL queries such as SELECT,
-        // INSERT, UPDATE and DELETE.
+        // Statement executes SQL queries.
 
-        // ResultSet stores records returned by SELECT queries.
+        // ResultSet stores the records returned by SELECT queries.
 
         try {
 
-            // Load MySQL JDBC driver
+            // Load the MySQL JDBC driver.
             Class.forName("com.mysql.cj.jdbc.Driver");
 
             System.out.println("MySQL JDBC Driver loaded successfully!");
 
-            // Display available JDBC drivers
+            // Confirm that the driver is registered.
             Enumeration<Driver> drivers = DriverManager.getDrivers();
 
-            System.out.println("\nAvailable JDBC Drivers:");
+            boolean driverFound = false;
 
             while (drivers.hasMoreElements()) {
+
                 Driver driver = drivers.nextElement();
-                System.out.println(driver.getClass().getName());
+
+                if (driver.getClass().getName()
+                        .equals("com.mysql.cj.jdbc.Driver")) {
+
+                    driverFound = true;
+
+                    System.out.println(
+                            "Confirmed Driver: " +
+                                    driver.getClass().getName()
+                    );
+                }
             }
 
-            System.out.println("\nJDBC Introduction Completed!");
+            if (driverFound) {
+                System.out.println("MySQL JDBC Driver is available!");
+            } else {
+                System.out.println("MySQL JDBC Driver is not registered!");
+            }
+
+            System.out.println("JDBC Introduction Completed!");
 
         } catch (ClassNotFoundException e) {
 
