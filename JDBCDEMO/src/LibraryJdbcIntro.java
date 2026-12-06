@@ -1,64 +1,53 @@
 
-import java.sql.Driver;
+import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Driver;
 import java.util.Enumeration;
 
 public class LibraryJdbcIntro {
 
+    // MySQL JDBC driver class name stored in one constant.
+    private static final String DRIVER_CLASS =
+            "com.mysql.cj.jdbc.Driver";
+
     public static void main(String[] args) {
 
-        // JDBC (Java Database Connectivity) is an API
-        // used to connect Java applications to databases.
-
-        // DriverManager manages JDBC drivers and creates
-        // database connections.
-
-        // Connection represents an active database connection.
-
-        // Statement executes SQL queries.
-
-        // ResultSet stores the records returned by SELECT queries.
-
         try {
-
             // Load the MySQL JDBC driver.
-            Class.forName("com.mysql.cj.jdbc.Driver");
+            Class.forName(DRIVER_CLASS);
 
             System.out.println("MySQL JDBC Driver loaded successfully!");
 
-            // Confirm that the driver is registered.
+            // Display registered JDBC drivers.
             Enumeration<Driver> drivers = DriverManager.getDrivers();
 
-            boolean driverFound = false;
-
             while (drivers.hasMoreElements()) {
-
                 Driver driver = drivers.nextElement();
 
-                if (driver.getClass().getName()
-                        .equals("com.mysql.cj.jdbc.Driver")) {
-
-                    driverFound = true;
-
-                    System.out.println(
-                            "Confirmed Driver: " +
-                                    driver.getClass().getName()
-                    );
-                }
+                System.out.println("Available JDBC Driver: "
+                        + driver.getClass().getName());
             }
 
-            if (driverFound) {
-                System.out.println("MySQL JDBC Driver is available!");
-            } else {
-                System.out.println("MySQL JDBC Driver is not registered!");
-            }
-
-            System.out.println("JDBC Introduction Completed!");
+            System.out.println("JDBC driver availability confirmed.");
 
         } catch (ClassNotFoundException e) {
 
-            System.out.println("MySQL JDBC Driver not found!");
-            e.printStackTrace();
+            // Stop execution if the JDBC driver is unavailable.
+            System.err.println("ERROR: MySQL JDBC Driver not found!");
+            System.err.println("Check the Maven dependency in pom.xml.");
+            System.exit(1);
+            return;
         }
+
+        // JDBC concepts:
+        // DriverManager: Manages JDBC drivers and database connections.
+        // Connection: Represents a connection to the database.
+        // Statement: Executes SQL queries against the database.
+        // ResultSet: Stores the results returned by SELECT queries.
+
+        System.out.println("JDBC Introduction Completed!");
     }
 }
