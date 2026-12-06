@@ -1,87 +1,82 @@
 
-import java.sql.Driver;
+import java.sql.Connection;
 import java.sql.DriverManager;
-import java.util.Enumeration;
+import java.sql.Statement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 
 public class LibraryJdbcIntro {
 
-    // Store the driver class name in one constant to avoid duplicate strings.
     private static final String DRIVER_CLASS =
             "com.mysql.cj.jdbc.Driver";
+
+    // Change these values to match your local MySQL configuration.
+    private static final String URL =
+            "jdbc:mysql://localhost:3306/library_db";
+    private static final String USER = "root";
+    private static final String PASSWORD = "your_password";
 
     public static void main(String[] args) {
 
         /*
-         * What is JDBC?
+         * JDBC stands for Java Database Connectivity.
+         * It is a Java API used to connect Java applications
+         * with relational databases such as MySQL.
          *
-         * JDBC (Java Database Connectivity) is a Java API that allows
-         * Java applications to communicate with relational databases.
-         *
-         * It helps applications connect to databases, execute SQL queries,
-         * retrieve records and update database information.
-         *
-         * Why is a JDBC driver required?
-         *
-         * A JDBC driver acts as a bridge between a Java application
-         * and a specific database such as MySQL or SQLite.
-         * Each database provides its own JDBC driver implementation.
+         * A JDBC driver acts as a bridge between Java and
+         * the database and translates JDBC requests into
+         * database-specific communication.
          */
 
         try {
-
-            /*
-             * Class.forName() loads the MySQL JDBC driver class.
-             * Loading the driver makes it available to the JDBC application.
-             *
-             * The MySQL Connector/J dependency must be available
-             * in the project's runtime classpath.
-             */
+            // Load the MySQL JDBC driver.
             Class.forName(DRIVER_CLASS);
-
             System.out.println("MySQL JDBC Driver loaded successfully!");
 
             /*
-             * DriverManager:
-             * Manages available JDBC drivers and establishes database
-             * connections using database URLs and credentials.
+             * DriverManager manages JDBC drivers and creates
+             * database connections using the database URL
+             * and authentication details.
+             *
+             * Connection represents an active database session.
              */
-            Enumeration<Driver> drivers = DriverManager.getDrivers();
+            try (Connection connection =
+                         DriverManager.getConnection(URL, USER, PASSWORD)) {
 
-            System.out.println("Registered JDBC Drivers:");
+                System.out.println("Database connected successfully!");
 
-            while (drivers.hasMoreElements()) {
-                Driver driver = drivers.nextElement();
+                /*
+                 * Statement sends SQL commands to the database.
+                 * Here, executeQuery() executes a SELECT query.
+                 */
+                String sql = "SELECT 1 AS test_value";
 
-                System.out.println(driver.getClass().getName());
+                try (Statement statement = connection.createStatement();
+                        /*
+                         * ResultSet stores the rows returned by a SELECT query.
+                         * next() moves to the next available row.
+                         */
+                     ResultSet resultSet = statement.executeQuery(sql)) {
+
+                    while (resultSet.next()) {
+                        int value = resultSet.getInt("test_value");
+                        System.out.println("Query Result: " + value);
+                    }
+                }
+
             }
 
-            /*
-             * Connection:
-             * Represents an active connection between a Java application
-             * and a database.
-             *
-             * Statement:
-             * Used to execute SQL statements against the database.
-             *
-             * ResultSet:
-             * Holds the records returned by a SQL SELECT query.
-             *
-             * These JDBC components are used when performing actual
-             * database operations.
-             */
-
-            System.out.println("JDBC driver availability confirmed.");
             System.out.println("JDBC Introduction Completed!");
 
         } catch (ClassNotFoundException e) {
-
-            // Display a clear error if the MySQL driver is unavailable.
-            System.err.println("ERROR: MySQL JDBC Driver not found.");
-            System.err.println("Please check the Maven dependency.");
-
+            System.err.println("MySQL JDBC Driver not found.");
+            System.err.println("Check the Maven dependency.");
             e.printStackTrace();
+            System.exit(1);
 
-            // Stop execution because driver loading was unsuccessful.
+        } catch (SQLException e) {
+            System.err.println("Database connection or SQL execution failed.");
+            e.printStackTrace();
             System.exit(1);
         }
     }
