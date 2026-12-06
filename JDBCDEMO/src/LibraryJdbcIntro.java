@@ -1,82 +1,96 @@
 
-import java.sql.Connection;
+import java.sql.Driver;
 import java.sql.DriverManager;
-import java.sql.Statement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.util.Enumeration;
 
 public class LibraryJdbcIntro {
 
+    // Store the driver class name in one constant.
     private static final String DRIVER_CLASS =
             "com.mysql.cj.jdbc.Driver";
-
-    // Change these values to match your local MySQL configuration.
-    private static final String URL =
-            "jdbc:mysql://localhost:3306/library_db";
-    private static final String USER = "root";
-    private static final String PASSWORD = "your_password";
 
     public static void main(String[] args) {
 
         /*
          * JDBC stands for Java Database Connectivity.
-         * It is a Java API used to connect Java applications
-         * with relational databases such as MySQL.
          *
-         * A JDBC driver acts as a bridge between Java and
-         * the database and translates JDBC requests into
-         * database-specific communication.
+         * JDBC is a standard Java API that allows Java applications
+         * to communicate with relational databases such as MySQL,
+         * Oracle and SQLite.
+         *
+         * A JDBC driver is required because different databases
+         * use different communication protocols. The driver acts
+         * as a bridge between Java and the database.
          */
 
         try {
-            // Load the MySQL JDBC driver.
+
+            /*
+             * Class.forName() loads the MySQL JDBC driver.
+             * The MySQL Connector/J dependency must be available
+             * in the project's classpath.
+             */
             Class.forName(DRIVER_CLASS);
+
             System.out.println("MySQL JDBC Driver loaded successfully!");
 
             /*
-             * DriverManager manages JDBC drivers and creates
-             * database connections using the database URL
-             * and authentication details.
+             * DriverManager:
+             * Manages registered JDBC drivers and provides database
+             * connections when an application requests one.
              *
-             * Connection represents an active database session.
+             * Connection:
+             * Represents an active connection between a Java
+             * application and a database. It is used to manage
+             * database sessions and transactions.
+             *
+             * Statement:
+             * Used to send SQL commands such as SELECT, INSERT,
+             * UPDATE and DELETE to the database.
+             *
+             * ResultSet:
+             * Represents the table of data returned by a SELECT
+             * query. It allows Java code to read database records
+             * one row at a time.
              */
-            try (Connection connection =
-                         DriverManager.getConnection(URL, USER, PASSWORD)) {
 
-                System.out.println("Database connected successfully!");
+            // Display all registered JDBC drivers.
+            Enumeration<Driver> drivers = DriverManager.getDrivers();
 
-                /*
-                 * Statement sends SQL commands to the database.
-                 * Here, executeQuery() executes a SELECT query.
-                 */
-                String sql = "SELECT 1 AS test_value";
+            boolean driverFound = false;
 
-                try (Statement statement = connection.createStatement();
-                        /*
-                         * ResultSet stores the rows returned by a SELECT query.
-                         * next() moves to the next available row.
-                         */
-                     ResultSet resultSet = statement.executeQuery(sql)) {
+            System.out.println("Registered JDBC Drivers:");
 
-                    while (resultSet.next()) {
-                        int value = resultSet.getInt("test_value");
-                        System.out.println("Query Result: " + value);
-                    }
+            while (drivers.hasMoreElements()) {
+
+                Driver driver = drivers.nextElement();
+
+                System.out.println(driver.getClass().getName());
+
+                // Confirm that the expected MySQL driver is registered.
+                if (driver.getClass().getName().equals(DRIVER_CLASS)) {
+                    driverFound = true;
                 }
+            }
 
+            if (driverFound) {
+                System.out.println("MySQL JDBC Driver availability confirmed!");
+            } else {
+                System.err.println("MySQL JDBC Driver is not registered.");
+                System.exit(1);
+                return;
             }
 
             System.out.println("JDBC Introduction Completed!");
 
         } catch (ClassNotFoundException e) {
-            System.err.println("MySQL JDBC Driver not found.");
-            System.err.println("Check the Maven dependency.");
-            e.printStackTrace();
-            System.exit(1);
 
-        } catch (SQLException e) {
-            System.err.println("Database connection or SQL execution failed.");
+            // Report a clear error if the driver dependency is missing.
+            System.err.println("ERROR: MySQL JDBC Driver could not be loaded.");
+            System.err.println("Please check the MySQL Connector/J dependency.");
+
             e.printStackTrace();
+
             System.exit(1);
         }
     }
