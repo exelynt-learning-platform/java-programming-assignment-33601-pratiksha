@@ -5,9 +5,11 @@ import java.sql.SQLException;
 
 public class LibraryConnection {
 
-    // Read database configuration from environment variables.
-    // Never hardcode database passwords in source code.
+    // MySQL JDBC driver class
+    private static final String DRIVER_CLASS =
+            "com.mysql.cj.jdbc.Driver";
 
+    // Database configuration from environment variables
     private static final String DB_URL =
             System.getenv("DB_URL");
 
@@ -19,7 +21,7 @@ public class LibraryConnection {
 
     public static void main(String[] args) {
 
-        // Check whether database configuration is available.
+        // Check database configuration
         if (DB_URL == null || DB_USER == null
                 || DB_PASSWORD == null) {
 
@@ -30,21 +32,33 @@ public class LibraryConnection {
             return;
         }
 
-        // try-with-resources automatically closes the connection
-        // when the try block finishes, even if an exception occurs.
-        try (Connection connection =
-                     DriverManager.getConnection(
-                             DB_URL, DB_USER, DB_PASSWORD)) {
+        try {
+            // Explicitly load the MySQL JDBC driver.
+            // This registers the driver with DriverManager.
+            Class.forName(DRIVER_CLASS);
 
-            if (connection.isValid(5)) {
+            System.out.println("MySQL JDBC Driver loaded successfully.");
+
+            // Establish database connection using DriverManager.
+            // try-with-resources automatically closes the connection.
+            try (Connection connection =
+                         DriverManager.getConnection(
+                                 DB_URL, DB_USER, DB_PASSWORD)) {
+
                 System.out.println(
                         "Database connected successfully"
                 );
             }
 
+        } catch (ClassNotFoundException e) {
+
+            System.out.println("MySQL JDBC Driver not found.");
+            e.printStackTrace();
+
         } catch (SQLException e) {
+
             System.out.println("Database connection failed.");
-            System.out.println("Error: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 }
